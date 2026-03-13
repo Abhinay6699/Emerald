@@ -1,0 +1,27 @@
+services:
+  # ── Backend (Render Web Service) ─────────────────────────────────────────
+  - type: web
+    name: emerald-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --timeout 120 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+    # NOTE: Free tier has 512MB RAM — enough for the 10M param model on CPU
+    # Upgrade to "Starter" for faster cold starts
+
+  # ── Frontend (Render Static Site) ────────────────────────────────────────
+  - type: web
+    name: emerald-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: echo "No build step needed"
+    staticPublishPath: .
+    headers:
+      - path: "/*"
+        name: Cache-Control
+        value: "public, max-age=3600"
